@@ -38,7 +38,7 @@ def test_semi_arid_keeps_vanilla_effects_and_injects_only_our_winter():
     t=CFG['types']['cold_semi_arid'];r=definition(s,t)
     assert t['native'] and t['game_key']=='cold_semi_arid'==t['parent']
     assert 'winter = normal' in r and 'winter = mild' not in r
-    assert 'local_population_capacity_modifier = 0.15' in r and 'debug_color = rgb' in r
+    assert 'local_population_capacity_modifier = 0.15' in r and 'color = climate_cold_semi_arid' in r and 'debug_color = hsv360 { 49 35 71 }' in r
     arid='arid = {\n winter = none\n color = c\n has_precipitation = no\n debug_color = hsv360 { 20 50 60 }\n}\n'
     assert 'has_precipitation = no' in definition(arid,CFG['types']['arid'])
 

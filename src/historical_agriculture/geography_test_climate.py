@@ -8,11 +8,13 @@ from .geography_test_global_soils import write_soil_texture
 
 def definition(source,t):
     _,start,end=block_span(source,t['parent']);body=source[start:end]
-    color='ha1300_color_'+t['game_key']
-    body,n=re.subn(r'(?m)^(\s*color\s*=\s*)\w+',lambda m:m[1]+color,body,count=1)
-    if n!=1:raise ValueError('Missing climate color')
-    body,n=re.subn(r'debug_color\s*=\s*(?:rgb|hsv360)\s*\{[^{}]*\}', 'debug_color = rgb { '+' '.join(map(str,t['color']))+' }',body,count=1)
-    if n!=1:raise ValueError('Missing climate debug color')
+    if not t['native']:
+        # Vanilla's climates keep vanilla's map colours (2026-12-18, pull request 9); only ours get their own.
+        color='ha1300_color_'+t['game_key']
+        body,n=re.subn(r'(?m)^(\s*color\s*=\s*)\w+',lambda m:m[1]+color,body,count=1)
+        if n!=1:raise ValueError('Missing climate color')
+        body,n=re.subn(r'debug_color\s*=\s*(?:rgb|hsv360)\s*\{[^{}]*\}', 'debug_color = rgb { '+' '.join(map(str,t['color']))+' }',body,count=1)
+        if n!=1:raise ValueError('Missing climate debug color')
     body,n=re.subn(r'\bwinter\s*=\s*\w+','winter = '+t['winter'],body,count=1)
     if n!=1:raise ValueError('Missing winter property')
     if not t['native']:
@@ -97,7 +99,7 @@ def emit_climate(output,game):
         if vanilla!=t['winter']:winter_overrides[t['game_key']]={'vanilla':vanilla,'world_builder':t['winter']}
     for name,t in cfg['types'].items():
         (native if t['native'] else added).append(definition(text,t))
-        colors.append(named_rgb('ha1300_color_'+t['game_key'],t['color']))
+        if not t['native']:colors.append(named_rgb('ha1300_color_'+t['game_key'],t['color']))
         if not t['native']:
             key=t['game_key'];loc[key]=t['label'];loc[key+'_desc']=t['description']
             write_soil_texture(assets/(name+'.png'),output/'main_menu/gfx/interface/icons/climate'/(key+'.dds'),70)

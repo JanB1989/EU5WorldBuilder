@@ -1,0 +1,9 @@
+﻿colors = {
+ha1300_color_ha1300_climate_tropical_monsoon = rgb { 23 135 133 }
+ha1300_color_ha1300_climate_savanna = rgb { 173 171 74 }
+ha1300_color_ha1300_climate_subtropical_monsoon = rgb { 70 156 163 }
+ha1300_color_ha1300_climate_highland_monsoon = rgb { 117 154 176 }
+ha1300_color_ha1300_climate_subpolar_oceanic = rgb { 98 149 170 }
+ha1300_color_ha1300_climate_dry_summer_continental = rgb { 169 137 168 }
+ha1300_color_ha1300_climate_continental_monsoon = rgb { 97 113 187 }
+}

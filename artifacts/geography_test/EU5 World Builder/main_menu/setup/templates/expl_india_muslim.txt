@@ -1,0 +1,73 @@
+﻿discovered_regions = {
+	persia_region
+	arabia_region
+	indonesia_region
+	indochina_region
+	tibet_region
+	west_china_region
+	east_china_region
+	south_china_region
+	north_china_region
+	korea_region
+	bengal_region
+	western_india_region
+	central_india_region
+	deccan_region
+	ethiopia_region
+	somalia_region
+	hindustan_region
+	crescent_region
+	anatolia_region
+	egypt_region
+	balkan_region
+	italy_region
+	caucasus_region
+	steppes_region
+	khorasan_region
+}
+
+discovered_areas = {
+	red_sea_area
+	indian_horn_area
+	indian_monsoon_area
+	indian_equatorial_countercurrent_area
+	bengal_bay_area
+	#nubia_region
+	nubia_proper_area
+	butana_area
+	#egypt_region
+	lower_egypt_area
+	sinai_area
+	#maghreb_region
+	morocco_area
+	sus_area
+	algiers_area
+	atlas_high_plateau
+	tunis_area
+	tripolitania_area
+	alboran_sea_area
+	central_mediterranean_sea_area
+	#iberia_region
+	granada_area
+	murcia_area
+	catalonia_area
+	valencia_area
+	balearics_area
+	#xinjiang_region
+	tarim_area
+	#swahili_coast_region
+	mozambique_channel_area
+	swahili_coast_sea_zones_area
+	somali_sea_area
+	rufiji_area
+	wami_area
+	tana_area
+}
+discovered_provinces = {
+	pp_nav_adige_0_province pp_nav_arno_0_province pp_nav_barito_0_province pp_nav_batang_hari_0_province pp_nav_brahmaputra_meghna_0_province pp_nav_chao_phraya_0_province pp_nav_danube_0_province pp_nav_danube_1_province pp_nav_danube_2_province pp_nav_danube_4_province pp_nav_dnieper_0_province pp_nav_dnieper_1_province pp_nav_don_0_province pp_nav_don_1_province pp_nav_don_2_province pp_nav_douro_0_province pp_nav_douro_1_province pp_nav_ebro_0_province pp_nav_ganges_0_province pp_nav_ganges_1_province pp_nav_ganges_2_province pp_nav_ganges_3_province pp_nav_grand_canal_0_province pp_nav_grand_canal_1_province pp_nav_grand_canal_2_province pp_nav_guadalquivir_0_province pp_nav_han_river_0_province pp_nav_indus_0_province pp_nav_indus_1_province pp_nav_indus_2_province pp_nav_irrawaddy_0_province pp_nav_irrawaddy_1_province pp_nav_mekong_0_province pp_nav_mekong_1_province pp_nav_min_river_0_province pp_nav_musi_0_province pp_nav_nile_0_province pp_nav_nile_1_province pp_nav_nile_2_province pp_nav_pearl_river_xi_river_0_province pp_nav_po_0_province pp_nav_po_1_province pp_nav_qiantang_river_0_province pp_nav_red_river_0_province pp_nav_shatt_al_arab_0_province pp_nav_tagus_0_province pp_nav_tiber_0_province pp_nav_tigris_0_province pp_nav_volga_0_province pp_nav_volga_1_province pp_nav_volga_2_province pp_nav_volga_3_province pp_nav_yangtze_0_province pp_nav_yangtze_1_province pp_nav_yangtze_2_province pp_nav_yangtze_3_province pp_nav_yangtze_4_province pp_nav_yangtze_5_province pp_nav_zambezi_1_province
+
+	#madagascar_region
+	#north_madagascar_area
+	antankarana_province
+	iboina_province
+}

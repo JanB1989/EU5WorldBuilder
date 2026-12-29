@@ -94,3 +94,14 @@ def test_land_use_covers_every_location_unrounded_and_names_missing_ones():
     assert out.values.tolist() == [['a', 0., 7.], ['b', 1.23456789, 2.]]
     with pytest.raises(ValueError, match='without a land-use row: 1, e.g. z'):
         land_use(table, ['a', 'z'])
+
+
+def test_class_vanilla_counts_put_the_parent_first_and_skip_blanks():
+    from historical_agriculture.handover import ASSIGNMENTS, class_vanilla_counts
+    def table(attribute, pairs):
+        vanilla, game = ASSIGNMENTS[attribute]
+        return pd.DataFrame(pairs, columns=[game, vanilla])
+    out = class_vanilla_counts({'climate': table('climate', [('steppe', 'arid'), ('steppe', 'cold'), ('steppe', 'cold'), ('', 'cold'), ('polar', '')]),
+                                'vegetation': table('vegetation', [('bog', 'woods'), ('bog', 'forest')]), 'topography': table('topography', [('hills', 'hills')])})
+    assert out.values.tolist() == [['climate', 'steppe', 'cold', 2], ['climate', 'steppe', 'arid', 1], ['vegetation', 'bog', 'woods', 1],
+                                   ['vegetation', 'bog', 'forest', 1], ['topography', 'hills', 'hills', 1]]

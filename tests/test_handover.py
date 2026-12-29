@@ -84,3 +84,13 @@ def test_published_handover_ledger_identity():
         assert np.isfinite(bt.loc[b, 'maximum_ledger_people']), b
         assert per_type.get(b, 0.) == pytest.approx(bt.loc[b, 'maximum_ledger_people'], rel=1e-6, abs=1e3), b
     assert per_type.get('paddy_fields', 0.) > 0 and per_type.get('paddy_water_control', 0.) > 0
+
+
+def test_land_use_covers_every_location_unrounded_and_names_missing_ones():
+    from historical_agriculture.handover import land_use
+    table = pd.DataFrame({'location_tag': ['b', 'a', 'c'], 'grazing_area_ha': [1.23456789, 0., 5.], 'source_starting_crop_ha': [2., 7., 1.], 'other': [0, 0, 0]})
+    out = land_use(table, ['a', 'b'])
+    assert list(out.columns) == ['location_tag', 'grazing_area_ha', 'source_starting_crop_ha']
+    assert out.values.tolist() == [['a', 0., 7.], ['b', 1.23456789, 2.]]
+    with pytest.raises(ValueError, match='without a land-use row: 1, e.g. z'):
+        land_use(table, ['a', 'z'])

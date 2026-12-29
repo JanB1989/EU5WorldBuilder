@@ -1,0 +1,2 @@
+# Byte-exact on every system: the handover contract pins its files by checksum.
+artifacts/** -text

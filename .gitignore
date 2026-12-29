@@ -3,7 +3,23 @@ __pycache__/
 .env
 data/raw/
 data/processed/
-artifacts/
+artifacts/*
+# What the constructor builds the mod from is published: the newest handover and the geography export.
+!artifacts/handover/
+artifacts/handover/*
+!artifacts/handover/latest/
+!artifacts/geography_test/
+artifacts/geography_test/*
+!artifacts/geography_test/EU5 World Builder/
+# Files of the export the constructor never reads: tables, source manifests, vanilla copies and test-only scripts.
+/artifacts/geography_test/EU5 World Builder/*.csv
+/artifacts/geography_test/EU5 World Builder/*_manifest.json
+/artifacts/geography_test/EU5 World Builder/README.md
+/artifacts/geography_test/EU5 World Builder/.metadata/
+/artifacts/geography_test/EU5 World Builder/in_game/common/building_types/
+/artifacts/geography_test/EU5 World Builder/in_game/common/goods/
+/artifacts/geography_test/EU5 World Builder/in_game/common/on_action/
+/artifacts/geography_test/EU5 World Builder/in_game/common/scripted_triggers/
 .pytest_cache/
 reports/tests.xml
 geography_test.local.toml

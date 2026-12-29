@@ -13,6 +13,8 @@ One versioned directory with everything the mod needs from the World Builder, de
 - location_buildings.csv one row per location and building: starting levels, caps, ledger people
 - location_targets.csv   one row per location: targets, attribute flat, development, model values
 - goods_floor.csv        RGO locations for the constructor floor carve-out
+- location_land_use.csv  one row per location: grazing and cultivated hectares about 1300 (the constructor's
+                         game-start cattle farms), sums over the location from LUH2 v2h and HYDE
 - README.md
 
 ``check`` recomputes the start and maximum model from a constructor-side levels table (after any
@@ -101,6 +103,14 @@ def location_buildings(assign,ledger,kinds):
     return out[(out.starting_levels>0)|(out.cap_at_start>0)|(out.cap_at_reference_development>0)|(out.maximum_ledger_people>0)].reset_index(drop=True)
 
 
+def land_use(locations,index):
+    """Grazing and cultivated hectares per handed-over location, unrounded (the constructor uses their ratio)."""
+    t=locations.set_index('location_tag')[['grazing_area_ha','source_starting_crop_ha']]
+    missing=pd.Index(index).difference(t.index)
+    if len(missing):raise ValueError(f'Locations without a land-use row: {len(missing)}, e.g. '+', '.join(missing[:5]))
+    return t.loc[index].rename_axis('location_tag').reset_index()
+
+
 def check(levels,units,targets,percent_per_point=0.0,people_per_point=0.0):
     """levels: DataFrame(location_tag, building, starting_levels, cap_at_start); units: {building: people per level};
     targets: DataFrame indexed by location_tag with attribute_flat_people, starting_target_people, maximum_target_people
@@ -167,6 +177,8 @@ def build(version=None,output_root=None):
     for c in ['province','super_region','calibrated_lon','calibrated_lat']:
         if c in inv:la[c]=inv[c].reindex(la.index)
     la.insert(0,'location_tag',la.index);la.to_csv(out/'location_attributes.csv',index=False)
+    lu=land_use(pd.read_csv(ROOT/'artifacts/locations/locations.csv',keep_default_na=False,usecols=['location_tag','grazing_area_ha','source_starting_crop_ha'],dtype={'location_tag':str},float_precision='round_trip'),own)
+    lu.to_csv(out/'location_land_use.csv',index=False)
     c=float(bcfg.get('capacity_percent_per_point',0.0))
     from .development_target import capacity_people_per_point
     kdev=capacity_people_per_point()
@@ -180,7 +192,7 @@ def build(version=None,output_root=None):
         'attributes':{'features':fit_cfg['features'],'reference_classes':fit_cfg['reference_classes'],'capacity_percent_per_point':c,'capacity_people_per_development_point':kdev},
         'capacity_fit':fit['metrics'],'building_fit':breport['fit'],'goods_fit':goods_report['summary'] if goods_report else None,
         'development':{'source':'game_start','maximum_reference_development':bcfg.get('maximum_reference_development',100),'note':'The engine multiplies capacity by capacity_percent_per_point x development (vanilla game-start development, written per location by the constructor); development also enters the cap equations as levels per point (cap_at_start at starting development, cap_at_reference_development at the reference value).'},
-        'self_check':self_check,'counts':{'attribute_rows':int(len(rows)),'building_types':int(len(bt)),'location_buildings':int(len(lb)),'locations':int(len(lt)),'goods_floor':int(len(floors)),'location_attributes':int(len(la))},
+        'self_check':self_check,'counts':{'attribute_rows':int(len(rows)),'building_types':int(len(bt)),'location_buildings':int(len(lb)),'locations':int(len(lt)),'goods_floor':int(len(floors)),'location_attributes':int(len(la)),'location_land_use':int(len(lu))},
         'files':files,'rules':['No per-location capacity value: capacity = sum of attribute rows + sum of building levels x unit.',
             'Farm buildings take land: raw_modifier local_population_capacity = -land per level; max_levels = floor((flat - reserve)/land) + own levels (constructor constants).',
             'The game keeps its RGO; goods rows shape output only; the constructor keeps its floor carve-out for goods_floor.csv.']}
@@ -201,6 +213,7 @@ Schema {SCHEMA_VERSION}, World Builder commit `{commit}`. All values in people (
 | location_targets.csv | {len(lt)} | per location: targets, attribute flat, development, model values, review flag |
 | goods_floor.csv | {len(floors)} | RGO locations for the floor carve-out |
 | location_attributes.csv | {len(la)} | per location: its class for every attribute in attribute_rows.csv, province, super region, lon/lat |
+| location_land_use.csv | {len(lu)} | per location: grazing hectares (LUH2 v2h, year 1300) and cultivated hectares (HYDE, LUH2 where it has none) |
 
 Self-check (attribute flat + levels x unit against targets): start R² {self_check['starting']['r2']:.3f}, median error {self_check['starting']['median_absolute_percentage_error']:.1f}%; maximum R² {self_check['maximum']['r2']:.3f}, median error {self_check['maximum']['median_absolute_percentage_error']:.1f}%.
 

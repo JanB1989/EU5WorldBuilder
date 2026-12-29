@@ -1,8 +1,8 @@
 {
   "schema_version": "1.0",
-  "version": "2026-12-30-732a65a",
-  "worldbuilder_commit": "732a65a",
-  "created": "2026-12-30T00:37:59",
+  "version": "2026-12-30-66fb52f",
+  "worldbuilder_commit": "66fb52f",
+  "created": "2026-12-30T00:42:31",
   "units": {
     "people_per_game_capacity_unit": 1000,
     "note": "All people values are physical people at the equal-area reference; the constructor divides by 1000 for local_population_capacity and may rescale levels (multiply levels, divide people per level) before rounding."
@@ -167,11 +167,13 @@
     "locations": 20893,
     "goods_floor": 1864,
     "location_attributes": 20893,
-    "location_land_use": 20893
+    "location_land_use": 20893,
+    "class_vanilla_counts": 259
   },
   "files": {
     "attribute_rows.csv": "2073094e9f226ce14e6f3641b199a9b6d4caeb83ab8067674e67e5cf3d9be1a4",
     "building_types.csv": "e0b993d78b2f8d536a71aa3bd1b808266485dfbdc8d774768a247ae422aff2b9",
+    "class_vanilla_counts.csv": "41187d27829d6f133958c1a44faefabc8722bd1234b4087f02cb176b36b18f00",
     "goods_floor.csv": "670a51307832939af1fa42a30b29ae3562221e5673dc1c69e1cc1ebaaaccb628",
     "location_attributes.csv": "cb1c13a6ef002ad21b2f2695d29d7fbbb29a264fdd83e771457e692a1f658786",
     "location_buildings.csv": "8096590f836aa350d7a94d76f77e8326eee18c51c5aaaac5efae0d1df7161427",

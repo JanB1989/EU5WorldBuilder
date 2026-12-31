@@ -29,26 +29,60 @@ def neighbours(p, width, total):
         if 0 <= q < total and (abs(q-p) != 1 or q//width == p//width): yield q
 
 
-def partition(points, width, height, target, minimum):
-    """Connected graph partitions; small tails join a neighbouring same-state tile."""
-    pending = set(points); owner = {}; groups = []
-    while pending:
-        seed = min(pending)
-        queue = deque([seed]); queued = {seed}; group = []
-        while queue and len(group) < target:
-            p = queue.popleft()
-            if p not in pending: continue
-            pending.remove(p); group.append(p)
+def partition(points, width, height, target, minimum, whole=()):
+    """Connected tiles of even length along each river's course.
+
+    Every connected channel is split into courses: its longest way from end to end, then the longest branch left, and
+    so on. A course of n pixels becomes round(n / target) tiles of equal length, so no short leftover tile remains;
+    a branch shorter than half a tile (a river mouth's arm, a corner pixel) belongs to the tile it leaves. A cut that
+    would fall inside a run of ``whole`` pixels (a waterfall) moves to the nearer end of the run."""
+    pending = set(points); whole = set(whole); short = max(minimum, (target+1)//2); groups = []
+
+    def spread(start, allowed):
+        order = [start]; parent = {start: None}
+        for p in order:
             for q in neighbours(p, width, width*height):
-                if q in pending and q not in queued: queue.append(q); queued.add(q)
-        if len(group) < minimum:
-            contact = Counter(owner[q] for p in group for q in neighbours(p, width, width*height) if q in owner)
-            if contact:
-                dest = contact.most_common(1)[0][0]; groups[dest].extend(group)
-                owner.update({p: dest for p in group})
-                continue
-        dest = len(groups); groups.append(group); owner.update({p: dest for p in group})
+                if q in allowed and q not in parent: parent[q] = p; order.append(q)
+        return order, parent
+    while pending:
+        order, _ = spread(min(pending), pending)
+        pending.difference_update(order)
+        # from one end of the longest course, so that this course is the first one followed
+        order, parent = spread(order[-1], set(order))
+        size = dict.fromkeys(order, 1); reach = dict.fromkeys(order, 0); branches = defaultdict(list)
+        for p in reversed(order):
+            up = parent[p]
+            if up is not None:
+                size[up] += size[p]; reach[up] = max(reach[up], reach[p]+1); branches[up].append(p)
+        starts = [order[0]]
+        for start in starts:
+            course = []; p = start
+            while p is not None:
+                onward = max(branches[p], key=lambda q: (reach[q], -q), default=None)
+                cells = [p]; side = [q for q in branches[p] if q != onward]
+                while side:
+                    q = side.pop()
+                    if size[q] >= short: starts.append(q)
+                    else: cells.append(q); side.extend(branches[q])
+                course.append(cells); p = onward
+            groups.extend(even_cuts(course, target, whole))
     return groups
+
+
+def even_cuts(course, target, whole):
+    """Cut a course (a list of pixel groups in order) into round(pixels / target) tiles of equal length."""
+    ends = np.cumsum([len(cells) for cells in course])
+    count = max(1, int(ends[-1]/target+.5))
+    cuts = {int(np.abs(ends-ends[-1]*k/count).argmin())+1 for k in range(1, count)}
+    solid = [any(p in whole for p in cells) for cells in course]
+    placed = {0, len(course)}
+    for cut in cuts:
+        low = high = cut
+        while 0 < low < len(course) and solid[low-1] and solid[low]: low -= 1
+        while 0 < high < len(course) and solid[high-1] and solid[high]: high += 1
+        placed.add(low if cut-low <= high-cut else high)
+    placed = sorted(placed)
+    return [[p for cells in course[a:b] for p in cells] for a, b in zip(placed, placed[1:])]
 
 
 def merge_portless_tiles(tiles, flat, width, port_land):
@@ -351,7 +385,8 @@ def export(config, evidence, river):
     retained_land = {colors[n] for n in cfg.get('retain_native_locations', [])}
     selected=set(pixel_rows.index[pixel_rows.state>0])
     selected={p for p in selected if int(flat[p]) in convertible and int(flat[p]) not in retained_land}
-    parts=partition(selected,width,height,max(1,cfg['target_tile_pixels']//width_px),max(1,cfg['minimum_tile_pixels']//width_px))
+    parts=partition(selected,width,height,max(1,cfg['target_tile_pixels']//width_px),max(1,cfg['minimum_tile_pixels']//width_px),
+                    whole=pixel_rows.index[pixel_rows.state==3])
     for group in parts:
         rows=pixel_rows.loc[group]
         # Coarse elevation noise must not create a succession of one-pixel
